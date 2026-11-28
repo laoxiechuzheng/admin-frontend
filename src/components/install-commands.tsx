@@ -3,6 +3,9 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSub,
+    DropdownMenuSubContent,
+    DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useAuth } from "@/hooks/useAuth"
@@ -58,72 +61,42 @@ export const InstallCommandsMenu = forwardRef<HTMLButtonElement, InstallCommands
             }
         }
 
+        const label = t("InstallCommands")
+        const commands = [
+            ["Linux", OSTypes.Linux],
+            ["macOS", OSTypes.macOS],
+            ["Windows", OSTypes.Windows],
+        ] as const
+        const items = commands.map(([name, type]) => (
+            <DropdownMenuItem key={name} className="nezha-copy" onSelect={() => void switchState(type)}>
+                {name}
+            </DropdownMenuItem>
+        ))
+
+        if (menuItem) {
+            return (
+                <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                        {copy ? <Check /> : <Copy />}
+                        {label}
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent className="fs-install-menu">
+                        {items}
+                    </DropdownMenuSubContent>
+                </DropdownMenuSub>
+            )
+        }
+
+        const CommandIcon = copy ? Check : iconOnly ? Download : Copy
         return (
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    {menuItem ? (
-                        <button
-                            type="button"
-                            className="flex w-full items-center rounded-md px-2 py-1.5 text-[13px] hover:bg-muted"
-                            title={i18next.t("InstallCommands")}
-                        >
-                            {copy ? (
-                                <Check className="h-4 w-4 mr-2" />
-                            ) : (
-                                <Copy className="h-4 w-4 mr-2" />
-                            )}
-                            <span>{i18next.t("InstallCommands")}</span>
-                        </button>
-                    ) : iconOnly ? (
-                        <Button
-                            ref={ref}
-                            title={i18next.t("InstallCommands")}
-                            size="icon"
-                            {...props}
-                        >
-                            {copy ? (
-                                <Check className="h-4 w-4" />
-                            ) : (
-                                <Download className="h-4 w-4" />
-                            )}
-                        </Button>
-                    ) : (
-                        <Button ref={ref} title={i18next.t("InstallCommands")} {...props}>
-                            {copy ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                            <span>{i18next.t("InstallCommands")}</span>
-                        </Button>
-                    )}
+                    <Button ref={ref} title={label} size={iconOnly ? "icon" : undefined} {...props}>
+                        <CommandIcon className="h-4 w-4" />
+                        {!iconOnly && <span>{label}</span>}
+                    </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent
-                    className="fs-install-menu"
-                    side={menuItem ? "right" : undefined}
-                    align={menuItem ? "start" : undefined}
-                >
-                    <DropdownMenuItem
-                        className="nezha-copy"
-                        onClick={async () => {
-                            switchState(OSTypes.Linux)
-                        }}
-                    >
-                        Linux
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        className="nezha-copy"
-                        onClick={async () => {
-                            switchState(OSTypes.macOS)
-                        }}
-                    >
-                        macOS
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        className="nezha-copy"
-                        onClick={async () => {
-                            switchState(OSTypes.Windows)
-                        }}
-                    >
-                        Windows
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
+                <DropdownMenuContent className="fs-install-menu">{items}</DropdownMenuContent>
             </DropdownMenu>
         )
     },

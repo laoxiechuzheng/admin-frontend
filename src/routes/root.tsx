@@ -1,3 +1,4 @@
+import { ApiResponseError } from "@/api/api"
 import { AppShell } from "@/components/app-shell"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
@@ -8,6 +9,17 @@ import { InjectContext } from "@/lib/inject"
 import { useEffect } from "react"
 import { useTranslation } from "react-i18next"
 import { Outlet, useLocation } from "react-router-dom"
+
+function isTransientSettingError(error: unknown) {
+    return (
+        error instanceof TypeError ||
+        (error instanceof ApiResponseError &&
+            error.kind === "http" &&
+            typeof error.status === "number" &&
+            error.status >= 500 &&
+            error.status < 600)
+    )
+}
 
 export default function Root() {
     const { t } = useTranslation()
@@ -31,7 +43,11 @@ export default function Root() {
         }
     }, [settingData?.config?.language])
 
-    if (error) {
+    // SWR may revalidate on focus or reconnect while the panel is restarting.
+    // A temporary upstream/transport failure must not unmount the open dialog
+    // and cancel its health checks. Keep the original error boundary on cold
+    // loads and on non-transient failures (including authorization errors).
+    if (error && (!settingData || !isTransientSettingError(error))) {
         throw error
     }
 

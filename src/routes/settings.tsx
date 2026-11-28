@@ -1,4 +1,5 @@
 import { updateSettings } from "@/api/settings"
+import { DashboardRestartDialog } from "@/components/dashboard-restart-dialog"
 import { FormSection, Page, PageHeader } from "@/components/page"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -153,7 +154,11 @@ export default function SettingsPage() {
 
     return (
         <Page className="pg-workspace pg-settings">
-            <PageHeader title={t("Settings")} description={t("Shell.Desc.Settings")} />
+            <PageHeader
+                title={t("Settings")}
+                description={t("Shell.Desc.Settings")}
+                actions={<DashboardRestartDialog />}
+            />
             <div>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="pg-settings-form">

@@ -429,18 +429,27 @@ export const TerminalPage = () => {
     )
 }
 
-export const TerminalButton = ({ id, menuItem = false }: { id: number; menuItem?: boolean }) => {
+export const TerminalButton = ({
+    serverID,
+    menuItem = false,
+    onClick,
+    ...props
+}: React.ComponentPropsWithRef<"button"> & { serverID: number; menuItem?: boolean }) => {
     const { t } = useTranslation()
     const handleOpenNewTab = () => {
-        window.open(`/dashboard/terminal/${id}`, "_blank")
+        window.open(`/dashboard/terminal/${serverID}`, "_blank")
     }
 
     if (menuItem) {
         return (
             <button
                 type="button"
-                onClick={handleOpenNewTab}
-                className="flex w-full items-center rounded-md px-2 py-1.5 text-[13px] hover:bg-muted"
+                {...props}
+                className="flex w-full items-center rounded-md px-2 py-1.5 text-[13px] hover:bg-muted focus:bg-muted"
+                onClick={(event) => {
+                    if (!event.defaultPrevented) handleOpenNewTab()
+                    onClick?.(event)
+                }}
             >
                 <TerminalIcon className="h-4 w-4 mr-2" />
                 <span>{t("Terminal")}</span>

@@ -59,15 +59,37 @@ function csrfHeaders(method: FetcherMethod, path: string): Record<string, string
     return token ? { [csrfHeaderName]: token } : {}
 }
 
-export async function fetcher<T>(method: FetcherMethod, path: string, data?: any): Promise<T> {
+export class ApiResponseError extends Error {
+    constructor(
+        readonly kind: "http" | "rejected" | "invalid",
+        message: string,
+        readonly status?: number,
+    ) {
+        super(message)
+    }
+}
+
+type FetcherOptions = Pick<RequestInit, "signal" | "cache" | "redirect"> & {
+    expectedStatus?: number
+    refreshSession?: boolean
+}
+
+export async function fetcher<T>(
+    method: FetcherMethod,
+    path: string,
+    data?: any,
+    { expectedStatus, refreshSession = true, ...options }: FetcherOptions = {},
+): Promise<T> {
     let response
     if (method === FetcherMethod.GET || method === FetcherMethod.DELETE) {
         response = await fetch(buildUrl(path, data), {
+            ...options,
             method: method,
             headers: csrfHeaders(method, path),
         })
     } else {
         response = await fetch(path, {
+            ...options,
             method: method,
             headers: {
                 "Content-Type": "application/json",
@@ -77,7 +99,7 @@ export async function fetcher<T>(method: FetcherMethod, path: string, data?: any
         })
     }
     if (!response.ok) {
-        throw new Error(response.statusText)
+        throw new ApiResponseError("http", response.statusText, response.status)
     }
     const text = await response.text()
     if (text !== "") {
@@ -85,15 +107,25 @@ export async function fetcher<T>(method: FetcherMethod, path: string, data?: any
         try {
             responseData = JSON.parse(text)
         } catch {
-            throw new Error("invalid server response")
+            throw new ApiResponseError("invalid", "invalid server response")
         }
-        if (!responseData.success) {
-            throw new Error(responseData.error)
+        if (responseData?.success !== true) {
+            // Go 的 CommonResponse 会省略值为 false 的 success 字段。
+            if (typeof responseData?.error === "string" && responseData.error) {
+                throw new ApiResponseError("rejected", responseData.error)
+            }
+            throw new ApiResponseError("invalid", "invalid server response")
         }
-        triggerAutoRefresh()
+        if (expectedStatus !== undefined && response.status !== expectedStatus) {
+            throw new ApiResponseError("invalid", "unexpected response status")
+        }
+        if (refreshSession) triggerAutoRefresh()
         return responseData.data
     }
-    triggerAutoRefresh()
+    if (expectedStatus !== undefined) {
+        throw new ApiResponseError("invalid", "empty server response")
+    }
+    if (refreshSession) triggerAutoRefresh()
     return undefined as T
 }
 

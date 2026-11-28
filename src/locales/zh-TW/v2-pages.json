@@ -1,0 +1,59 @@
+{
+    "v2Pages": {
+        "maintenance": {
+            "issues": {
+                "sessionExpired": "管理員工作階段已過期，請重新登入後檢查結果。",
+                "forbidden": "此請求未獲授權，請重新整理頁面或以管理員身分重新登入。",
+                "badGateway": "閘道傳回 HTTP 502，面板可能仍在啟動。",
+                "disconnected": "請求中斷或暫時無法連線至面板。",
+                "timeout": "請求逾時，未收到有效回應。",
+                "invalid": "面板傳回的回應無效或不完整。",
+                "http": "面板傳回 HTTP 錯誤。",
+                "rejected": "面板拒絕了此請求。",
+                "storageMaintenance": "正在維護資料庫和歷史儲存。請等維護完成後再試。"
+            },
+            "uuid": {
+                "action": "更換 UUID",
+                "title": "更換 UUID · {{name}}（#{{id}}）",
+                "description": "保留原節點 ID 和歷史紀錄，只變更面板綁定，不修改 Agent。新 UUID 要等到下次面板重新啟動才會生效。舊 Agent 可能重新登記為獨立節點，原節點可能離線並觸發自動任務。",
+                "current": "目前 UUID",
+                "active": "目前生效的 UUID",
+                "saved": "已儲存的新 UUID",
+                "copy": "複製：{{label}}",
+                "copyFailed": "無法複製 UUID，請選取該值並手動複製。",
+                "generate": "產生並儲存 UUID",
+                "loading": "正在讀取已儲存的 UUID…",
+                "saving": "正在儲存新 UUID…",
+                "pending": "已儲存，等待重新啟動",
+                "pendingHelp": "重新啟動面板後，重新整理伺服器頁面以查看新綁定。尚未驗證 Agent 是否已連線。",
+                "readError": "無法讀取 UUID。",
+                "rejected": "本次請求未更換 UUID。",
+                "unknown": "無法確認是否已儲存。請先讀回已儲存的 UUID，再決定下一步。",
+                "readAgain": "重新讀取 UUID"
+            },
+            "restart": {
+                "entry": "面板維護",
+                "action": "重新啟動面板",
+                "description": "此操作將重新啟動整個面板，短暫中斷瀏覽器與 Agent 的連線，並套用所有待生效的 UUID。不會停止或修改 Agent，但可能觸發既有離線規則。",
+                "loading": "正在檢查面板執行狀態…",
+                "submitting": "正在送出重新啟動請求…",
+                "unsupported": "目前部署環境不支援從網頁重新啟動面板，請使用原有的服務管理方式。",
+                "alreadyRestarting": "面板正在重新啟動或關閉，暫時無法再次送出請求。",
+                "readError": "無法檢查面板是否支援重新啟動。",
+                "rejected": "重新啟動請求遭拒。",
+                "readAgain": "重新檢查執行狀態",
+                "reconnecting": "正在重新連線至面板…",
+                "accepted": "重新啟動請求已獲接受，正在等待新的面板執行個體。",
+                "receiptLost": "未收到有效的重新啟動回覆；狀態檢查不會再次送出重新啟動請求。",
+                "sameInstance": "面板已有回應，但仍是重新啟動前的執行個體。",
+                "startingInstance": "偵測到不同的執行個體，但尚未就緒。",
+                "stopChecking": "停止檢查",
+                "recovered": "已確認面板恢復",
+                "recoveredHelp": "新的面板執行個體已就緒。重新整理伺服器頁面可查看新 UUID 綁定；尚未驗證 Agent 是否已連線。",
+                "recoveredWithoutReceipt": "雖未收到重新啟動回覆，但已確認新的面板執行個體就緒。請重新整理伺服器頁面以查看綁定；尚未驗證 Agent 是否已連線。",
+                "unconfirmed": "未確認面板已重新啟動",
+                "confirmationTimeout": "檢查逾時，未能驗證新的面板執行個體就緒。請檢查面板狀態後再決定是否重新啟動。"
+            }
+        }
+    }
+}

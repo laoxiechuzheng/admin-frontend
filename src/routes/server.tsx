@@ -8,8 +8,9 @@ import { InstallCommandsMenu } from "@/components/install-commands"
 import { NoteMenu } from "@/components/note-menu"
 import { BoolCell, EmptyState, MonoCell, Page, PageHeader, Panel, Toolbar } from "@/components/page"
 import { ServerCard } from "@/components/server"
-import { ServerConfigCard } from "@/components/server-config"
+import { ServerConfigDialog } from "@/components/server-config"
 import { ServerConfigCardBatch } from "@/components/server-config-batch"
+import { ServerUUIDDialog } from "@/components/server-uuid-dialog"
 import { TerminalButton } from "@/components/terminal"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -20,14 +21,15 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { IconButton } from "@/components/xui/icon-button"
+import { useAuth } from "@/hooks/useAuth"
 import { useServer } from "@/hooks/useServer"
 import { selectableTableFeatures } from "@/lib/table"
 import { joinIP } from "@/lib/utils"
 import "@/styles/pages.css"
 import { ModelServerTaskResponse, ModelServer as Server } from "@/types"
 import { ColumnDef, useTable } from "@tanstack/react-table"
-import { Server as ServerIcon } from "lucide-react"
-import { useEffect, useMemo } from "react"
+import { CogIcon, Fingerprint, Server as ServerIcon } from "lucide-react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import useSWR from "swr"
@@ -41,6 +43,30 @@ export default function ServerPage() {
         revalidateOnReconnect: false,
     })
     const { serverGroups } = useServer()
+    const { profile, loading: authLoading } = useAuth()
+    const isAdmin = !authLoading && profile?.role === 0
+    const [rowDialog, setRowDialog] = useState<{
+        kind: "config" | "uuid"
+        server: Pick<Server, "id" | "name">
+        open: boolean
+    }>()
+    const dialogRow = useRef<number | null>(null)
+    const moreActionsRefs = useRef(new Map<number, HTMLButtonElement>())
+
+    function openRowDialog(kind: "config" | "uuid", { id, name }: Pick<Server, "id" | "name">) {
+        dialogRow.current = id
+        setRowDialog({ kind, server: { id, name }, open: true })
+    }
+
+    const closeRowDialog = useCallback(() => {
+        setRowDialog((target) => target?.open ? { ...target, open: false } : target)
+    }, [])
+
+    function restoreRowFocus(id: number) {
+        if (dialogRow.current !== id) return
+        dialogRow.current = null
+        moreActionsRefs.current.get(id)?.focus({ preventScroll: true })
+    }
 
     useEffect(() => {
         if (error)
@@ -213,7 +239,7 @@ export default function ServerPage() {
                 const s = row.original
                 return (
                     <ActionButtonGroup
-                        className="flex items-center gap-1.5"
+                        className="flex items-center gap-1.5 max-sm:relative max-sm:z-[2]"
                         delete={{ fn: deleteServer, id: s.id, mutate: mutate }}
                     >
                         <>
@@ -221,21 +247,38 @@ export default function ServerPage() {
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <IconButton
+                                        ref={(button) => {
+                                            if (button) moreActionsRefs.current.set(s.id, button)
+                                            else moreActionsRefs.current.delete(s.id)
+                                        }}
                                         icon="more"
                                         variant="outline"
                                         aria-label="More actions"
                                     />
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
+                                <DropdownMenuContent
+                                    align="end"
+                                    onCloseAutoFocus={(event) => {
+                                        if (dialogRow.current === s.id) event.preventDefault()
+                                    }}
+                                >
                                     <DropdownMenuItem asChild>
-                                        <TerminalButton id={s.id} menuItem />
+                                        <TerminalButton serverID={s.id} menuItem />
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem asChild>
-                                        <ServerConfigCard sid={s.id} variant="ghost" menuItem />
+                                    <DropdownMenuItem onSelect={() => openRowDialog("config", s)}>
+                                        <CogIcon aria-hidden="true" />
+                                        {t("Config")}
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem asChild>
-                                        <InstallCommandsMenu uuid={s.uuid} menuItem />
-                                    </DropdownMenuItem>
+                                    <InstallCommandsMenu uuid={s.uuid} menuItem />
+                                    {isAdmin && (
+                                        <DropdownMenuItem
+                                            className="max-md:min-h-11"
+                                            onSelect={() => openRowDialog("uuid", s)}
+                                        >
+                                            <Fingerprint aria-hidden="true" />
+                                            {t("v2Pages.maintenance.uuid.action")}
+                                        </DropdownMenuItem>
+                                    )}
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         </>
@@ -336,6 +379,24 @@ export default function ServerPage() {
                     empty={<EmptyState icon={ServerIcon} />}
                 />
             </Panel>
+            {rowDialog?.kind === "config" && (
+                <ServerConfigDialog
+                    key={rowDialog.server.id}
+                    sid={rowDialog.server.id}
+                    open={rowDialog.open}
+                    onClose={closeRowDialog}
+                    onRestoreFocus={() => restoreRowFocus(rowDialog.server.id)}
+                />
+            )}
+            {isAdmin && rowDialog?.kind === "uuid" && (
+                <ServerUUIDDialog
+                    key={rowDialog.server.id}
+                    server={rowDialog.server}
+                    open={rowDialog.open}
+                    onClose={closeRowDialog}
+                    onRestoreFocus={() => restoreRowFocus(rowDialog.server.id)}
+                />
+            )}
         </Page>
     )
 }

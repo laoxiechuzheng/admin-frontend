@@ -7,7 +7,63 @@ import {
     ModelServerTaskResponse,
 } from "@/types"
 
-import { FetcherMethod, fetcher } from "./api"
+import { ApiResponseError, FetcherMethod, fetcher } from "./api"
+import { maintenanceRequestOptions, uuidPattern } from "./maintenance"
+
+export interface ServerUUIDBinding {
+    uuid: string
+    active_uuid: string
+    pending_restart: boolean
+}
+
+function readUUIDBinding(data: ServerUUIDBinding): ServerUUIDBinding {
+    if (
+        !data ||
+        typeof data.uuid !== "string" ||
+        !uuidPattern.test(data.uuid) ||
+        typeof data.active_uuid !== "string" ||
+        !uuidPattern.test(data.active_uuid) ||
+        typeof data.pending_restart !== "boolean" ||
+        data.pending_restart !== (data.active_uuid !== data.uuid)
+    ) {
+        throw new ApiResponseError("invalid", "invalid UUID binding")
+    }
+    return data
+}
+
+export async function getServerUUID(id: number, signal: AbortSignal): Promise<ServerUUIDBinding> {
+    return readUUIDBinding(
+        await fetcher<ServerUUIDBinding>(
+            FetcherMethod.GET,
+            `/api/v1/server/${id}/uuid`,
+            undefined,
+            { ...maintenanceRequestOptions, signal },
+        ),
+    )
+}
+
+export async function replaceServerUUID(
+    id: number,
+    expectedUUID: string,
+    signal: AbortSignal,
+): Promise<ServerUUIDBinding> {
+    const binding = readUUIDBinding(
+        await fetcher<ServerUUIDBinding>(
+            FetcherMethod.POST,
+            `/api/v1/server/${id}/uuid`,
+            { confirm: true, expected_uuid: expectedUUID },
+            { ...maintenanceRequestOptions, signal },
+        ),
+    )
+    if (
+        !binding.pending_restart ||
+        binding.active_uuid !== expectedUUID ||
+        binding.uuid.toLowerCase() === expectedUUID.toLowerCase()
+    ) {
+        throw new ApiResponseError("invalid", "unexpected replacement UUID binding")
+    }
+    return binding
+}
 
 export const updateServer = async (id: number, data: ModelServerForm): Promise<void> => {
     return fetcher<void>(FetcherMethod.PATCH, `/api/v1/server/${id}`, data)

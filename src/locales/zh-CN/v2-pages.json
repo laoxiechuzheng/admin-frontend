@@ -8,6 +8,61 @@
             "retry": "重试"
         },
         "actions": { "runTask": "执行任务" },
+        "maintenance": {
+            "issues": {
+                "sessionExpired": "管理员会话已过期，请重新登录后检查结果。",
+                "forbidden": "此请求未获授权，请刷新页面或以管理员身份重新登录。",
+                "badGateway": "网关返回 HTTP 502，面板可能还在启动。",
+                "disconnected": "请求中断或暂时无法连接面板。",
+                "timeout": "请求超时，未收到有效响应。",
+                "invalid": "面板返回的响应无效或不完整。",
+                "http": "面板返回 HTTP 错误。",
+                "rejected": "面板拒绝了该请求。",
+                "storageMaintenance": "正在维护数据库和历史存储。请等维护结束后再试。"
+            },
+            "uuid": {
+                "action": "更换 UUID",
+                "title": "更换 UUID · {{name}}（#{{id}}）",
+                "description": "保留原节点 ID 和历史记录，只更改面板绑定，不修改 Agent。新 UUID 要到下次面板重启才生效。旧 Agent 可能重新登记为独立节点，原节点可能离线并触发自动任务。",
+                "current": "当前 UUID",
+                "active": "当前生效的 UUID",
+                "saved": "已保存的新 UUID",
+                "copy": "复制：{{label}}",
+                "copyFailed": "无法复制 UUID，请选中该值并手动复制。",
+                "generate": "生成并保存 UUID",
+                "loading": "正在读取已保存的 UUID…",
+                "saving": "正在保存新 UUID…",
+                "pending": "已保存，待重启",
+                "pendingHelp": "重启面板后，刷新服务器页面查看新绑定。尚未验证 Agent 是否已接入。",
+                "readError": "无法读取 UUID。",
+                "rejected": "本次请求未更换 UUID。",
+                "unknown": "无法确认是否已保存。请先读回已保存的 UUID，再决定下一步。",
+                "readAgain": "重新读取 UUID"
+            },
+            "restart": {
+                "entry": "面板维护",
+                "action": "重启面板",
+                "description": "此操作将重启整个面板，短暂断开浏览器与 Agent 的连接，并应用全部待生效的 UUID。不会停止或修改 Agent，但可能触发既有离线规则。",
+                "loading": "正在检查面板运行状态…",
+                "submitting": "正在发送重启请求…",
+                "unsupported": "当前部署环境不支持从网页重启面板，请通过原有服务管理方式重启。",
+                "alreadyRestarting": "面板正在重启或关闭，暂不能再次发出请求。",
+                "readError": "无法检查面板是否支持重启。",
+                "rejected": "重启请求被拒绝。",
+                "readAgain": "重新检查运行状态",
+                "reconnecting": "正在重新连接面板…",
+                "accepted": "重启请求已接受，正在等待新的面板实例。",
+                "receiptLost": "未收到有效的重启回执；状态检查不会再次发送重启请求。",
+                "sameInstance": "面板有响应，但仍是重启前的实例。",
+                "startingInstance": "检测到不同的实例，但尚未就绪。",
+                "stopChecking": "停止检查",
+                "recovered": "已确认面板恢复",
+                "recoveredHelp": "新面板实例已就绪。刷新服务器页面查看新 UUID 绑定；尚未验证 Agent 是否已接入。",
+                "recoveredWithoutReceipt": "虽未收到重启回执，但已确认新面板实例就绪。请刷新服务器页面查看绑定；尚未验证 Agent 是否已接入。",
+                "unconfirmed": "未确认面板已重启",
+                "confirmationTimeout": "检查超时，未能验证新的面板实例就绪。请检查面板状态后再决定是否重启。"
+            }
+        },
         "transfer": { "connecting": "连接中", "connected": "已连接", "reconnecting": "重连中" }
     }
 }

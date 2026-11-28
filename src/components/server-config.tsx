@@ -1,5 +1,5 @@
 import { getServerConfig, setServerConfig } from "@/api/server"
-import { Button, ButtonProps } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
     Dialog,
@@ -9,7 +9,6 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogTrigger,
 } from "@/components/ui/dialog"
 import {
     Form,
@@ -22,12 +21,10 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { IconButton } from "@/components/xui/icon-button"
 import { asOptionalField } from "@/lib/utils"
 import "@/styles/forms.css"
 import { ModelServerTaskResponse } from "@/types"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { CogIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
@@ -103,61 +100,62 @@ for (let i = 0; i < boolFields.length; i += 2) {
     groupedBoolFields.push(boolFields.slice(i, i + 2))
 }
 
-interface ServerConfigCardProps extends ButtonProps {
+export function ServerConfigDialog({
+    sid,
+    open,
+    onClose,
+    onRestoreFocus,
+}: {
     sid: number
-    menuItem?: boolean
-}
-
-export const ServerConfigCard = ({ sid, menuItem = false, ...props }: ServerConfigCardProps) => {
+    open: boolean
+    onClose: () => void
+    onRestoreFocus: () => void
+}) {
     const { t } = useTranslation()
-    const [data, setData] = useState<AgentConfig | undefined>(undefined)
-    const [loading, setLoading] = useState(true)
-    const [open, setOpen] = useState(false)
-
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const result = await getServerConfig(sid)
-                setData(JSON.parse(result))
-            } catch (error) {
-                console.error(error)
-                toast(t("Error"), {
-                    description: (error as Error).message,
-                })
-                setOpen(false)
-                return
-            } finally {
-                setLoading(false)
-            }
-        }
-        if (open) fetchData()
-    }, [open, sid, t])
-
+    const [loaded, setLoaded] = useState(false)
     const form = useForm({
         resolver: zodResolver(agentConfigSchema) as any,
-        defaultValues: {
-            ...data,
-            hard_drive_partition_allowlist_raw: JSON.stringify(
-                data?.hard_drive_partition_allowlist,
-            ),
-            nic_allowlist_raw: JSON.stringify(data?.nic_allowlist),
-        },
         resetOptions: {
             keepDefaultValues: false,
         },
     })
+    const { reset } = form
+
+    const changeOpen = (next: boolean) => {
+        if (!next) {
+            setLoaded(false)
+            onClose()
+        }
+    }
 
     useEffect(() => {
-        if (data) {
-            form.reset({
-                ...data,
-                hard_drive_partition_allowlist_raw: JSON.stringify(
-                    data.hard_drive_partition_allowlist,
-                ),
-                nic_allowlist_raw: JSON.stringify(data.nic_allowlist),
-            })
+        if (!open) return
+        let active = true
+        void (async () => {
+            try {
+                const data: AgentConfig = JSON.parse(await getServerConfig(sid))
+                if (!active) return
+                reset({
+                    ...data,
+                    hard_drive_partition_allowlist_raw: JSON.stringify(
+                        data.hard_drive_partition_allowlist,
+                    ),
+                    nic_allowlist_raw: JSON.stringify(data.nic_allowlist),
+                })
+                setLoaded(true)
+            } catch (error) {
+                if (!active) return
+                console.error(error)
+                toast(t("Error"), {
+                    description: (error as Error).message,
+                })
+                onClose()
+            }
+        })()
+        return () => {
+            active = false
         }
-    }, [data, form])
+    }, [open, sid, t, onClose, reset])
 
     const onSubmit = async (values: any) => {
         let resp: ModelServerTaskResponse = {}
@@ -183,28 +181,21 @@ export const ServerConfigCard = ({ sid, menuItem = false, ...props }: ServerConf
                 (resp.failure?.length ? t(`Failure`) + ` [${resp.failure.join(",")}]` : "") +
                 (resp.offline?.length ? t(`Offline`) + ` [${resp.offline.join(",")}]` : ""),
         })
-        setOpen(false)
+        changeOpen(false)
         form.reset()
     }
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                {menuItem ? (
-                    <button
-                        type="button"
-                        className="flex w-full items-center rounded-md px-2 py-1.5 text-[13px] hover:bg-muted"
-                        onClick={() => setOpen(true)}
-                    >
-                        <CogIcon className="h-4 w-4 mr-2" />
-                        <span>{t("Config")}</span>
-                    </button>
-                ) : (
-                    <IconButton {...props} icon="cog" />
-                )}
-            </DialogTrigger>
-            <DialogContent variant="sheet" size="md">
-                {loading ? (
+        <Dialog open={open} onOpenChange={changeOpen}>
+            <DialogContent
+                variant="sheet"
+                size="md"
+                onCloseAutoFocus={(event) => {
+                    event.preventDefault()
+                    onRestoreFocus()
+                }}
+            >
+                {!loaded && open ? (
                     <div className="fs-loading">
                         <DialogHeader className="fs-sheet-head">
                             <DialogTitle>{t("Loading")}</DialogTitle>
