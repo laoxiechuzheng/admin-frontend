@@ -14,6 +14,8 @@ import {
     PaginationNext,
     PaginationPrevious,
 } from "@/components/ui/pagination"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { WebAllowlistPanel } from "@/components/web-allowlist-panel"
 import { useAuth } from "@/hooks/useAuth"
 import { selectableTableFeatures } from "@/lib/table"
 import {
@@ -34,7 +36,7 @@ import { CopyValue, PageErrorNotice, mobileColumns } from "./lumen-page-parts"
 
 export default function WAFPage() {
     const { t } = useTranslation()
-    const { profile } = useAuth()
+    const { profile, loading: authLoading } = useAuth()
     const [searchParams, setSearchParams] = useSearchParams()
     const page = Number(searchParams.get("page")) || 1
     const pageSize = Number(searchParams.get("pageSize")) || 10
@@ -49,6 +51,14 @@ export default function WAFPage() {
         )
 
     const isAdmin = profile?.role === 0
+    const canManage = !authLoading && isAdmin
+    const tab = searchParams.get("tab") === "allowlist" ? "allowlist" : "blocks"
+    function setTab(value: string) {
+        const next = new URLSearchParams(searchParams)
+        if (value === "allowlist") next.set("tab", value)
+        else next.delete("tab")
+        setSearchParams(next, { replace: true })
+    }
 
     useEffect(() => {
         if (error)
@@ -135,9 +145,8 @@ export default function WAFPage() {
         },
     ]
 
-    if (!isAdmin) {
-        // 非管理员隐藏操作列
-        columns = columns.filter((c) => c.id !== "actions")
+    if (!canManage) {
+        columns = columns.filter((c) => c.id !== "actions" && c.id !== "select")
     }
 
     const dataCache = useMemo(() => {
@@ -253,13 +262,12 @@ export default function WAFPage() {
         )
     }
 
-    return (
-        <Page className="pg-workspace">
-            <PageHeader title={t("WAF")} description={t("Shell.Desc.WAF")} />
+    const blocks = (
+        <>
             {error && <PageErrorNotice retry={() => mutate()} />}
             <Panel>
-                <Toolbar selected={selectedRows.length}>
-                    {isAdmin && (
+                {canManage && (
+                    <Toolbar selected={selectedRows.length}>
                         <HeaderButtonGroup
                             className="flex flex-wrap items-center gap-2"
                             delete={{
@@ -268,8 +276,8 @@ export default function WAFPage() {
                                 mutate: mutate,
                             }}
                         />
-                    )}
-                </Toolbar>
+                    </Toolbar>
+                )}
                 <DataTable
                     table={table}
                     columnCount={columns.length}
@@ -278,6 +286,39 @@ export default function WAFPage() {
                 />
                 {renderPagination()}
             </Panel>
+        </>
+    )
+
+    return (
+        <Page className="pg-workspace">
+            <PageHeader title={t("WAF")} description={t("Shell.Desc.WAF")} />
+            {canManage ? (
+                <Tabs value={tab} onValueChange={setTab}>
+                    <TabsList
+                        className="max-sm:w-full"
+                        aria-label={t("v2Pages.allowlist.tabs.label")}
+                    >
+                        <TabsTrigger className="max-sm:flex-1" value="blocks">
+                            {t("v2Pages.allowlist.tabs.blocks")}
+                        </TabsTrigger>
+                        <TabsTrigger className="max-sm:flex-1" value="allowlist">
+                            {t("v2Pages.allowlist.tabs.allowlist")}
+                        </TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="blocks" className="mt-4">
+                        {blocks}
+                    </TabsContent>
+                    <TabsContent
+                        value="allowlist"
+                        forceMount
+                        className="mt-4 data-[state=inactive]:hidden"
+                    >
+                        <WebAllowlistPanel active={tab === "allowlist"} key={profile?.id} />
+                    </TabsContent>
+                </Tabs>
+            ) : (
+                blocks
+            )}
         </Page>
     )
 }

@@ -350,3 +350,63 @@
         animation: none;
     }
 }
+
+/* Web IP allowlist — preserve the shared Lumen table and save bar elsewhere. */
+.pg-al-status .pg-copy-value { max-width: 100%; }
+.pg-al-status .pg-copy-text { font-size: 13px; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.pg-al-scope li { position: relative; padding-left: 12px; overflow-wrap: anywhere; }
+.pg-al-scope li::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 4px; border-radius: 999px; background: hsl(var(--muted-foreground) / .6); }
+.pg-al-toolbar .sh-toolbar-controls { width: 100%; flex-wrap: wrap; overflow: visible; }
+.pg-al-note.sh-input {
+    /* Offset the border and padding without shifting text on focus. */
+    height: 32px;
+    width: calc(100% + 18px);
+    margin-inline: -9px;
+    padding-inline: 8px;
+    /* Keep newly appended notes above the sticky save bar on nearest scroll. */
+    scroll-margin-bottom: calc(82px + env(safe-area-inset-bottom));
+    border-color: transparent;
+    background: transparent;
+}
+.pg-al-note.sh-input:hover { border-color: hsl(var(--input)); }
+.pg-al-note.sh-input:focus-visible, .pg-al-note.sh-input[aria-invalid="true"] { border-color: hsl(var(--ring)); background: hsl(var(--card)); }
+.pg-al-note.sh-input[aria-invalid="true"] { border-color: hsl(var(--danger)); }
+.pg-al-table table tbody tr:has([data-row-recent]) { background: hsl(var(--primary) / .06); }
+.pg-al-table table tbody tr:has([data-row-issue]) { background: hsl(var(--danger) / .06); box-shadow: inset 3px 0 0 hsl(var(--danger)); }
+.pg-al-table table[data-responsive] .sh-table-actions { min-width: 0; width: 64px; text-align: right; box-shadow: none; }
+.pg-al-table .sh-table-placeholder td { white-space: normal; }
+.pg-al-save.pg-settings-save { margin-top: 0; }
+.pg-al-save[data-block="al-lock"] .pg-unsaved > span { background: hsl(var(--danger)); }
+.pg-al-save[data-block="al-result"] .pg-unsaved > span { background: hsl(var(--warning)); }
+.pg-al-save .sh-button[aria-disabled="true"] {
+    background: hsl(var(--surface-3));
+    color: hsl(var(--muted-foreground));
+    opacity: 1;
+}
+.pg-al-positive.sh-confirm-icon { background: hsl(var(--primary) / .12); color: hsl(var(--primary)); }
+@media (min-width: 640px) {
+    .pg-al-table td[data-column="cidr"] .pg-id { display: none; }
+    .pg-al-table td[data-column="index"] { width: 56px; }
+    .pg-al-table td[data-column="cidr"] { width: 42%; min-width: 180px; }
+    .pg-al-table td[data-column="type"] { width: 96px; }
+    .pg-al-table td[data-column="note"] { min-width: 140px; }
+    .pg-al-table .pg-copy-text { overflow-wrap: anywhere; white-space: normal; }
+}
+@media (max-width: 767px) {
+    .pg-al-note.sh-input {
+        height: 44px;
+        width: calc(100% + 14px);
+        margin-inline: -7px;
+        padding-inline: 6px;
+        scroll-margin-bottom: calc(184px + env(safe-area-inset-bottom));
+        border-color: hsl(var(--input) / .65);
+        background: hsl(var(--card) / .5);
+    }
+    .pg-al-table table .sh-table-actions > button, .pg-al-import > button { min-height: 44px; min-width: 44px; }
+    .pg-al-import > button { top: 6px; right: 6px; }
+}
+@media (max-width: 639px) {
+    .pg-al-table table[data-responsive] td[data-mobile="title"] { grid-column: 1 / 6; padding: 8px 0; position: static; }
+    .pg-al-table table[data-responsive] td[data-mobile="actions"] { grid-column: 6; padding: 0; width: auto; }
+    .pg-al-table table[data-responsive] td[data-mobile="meta"] { padding-inline: 0; }
+}

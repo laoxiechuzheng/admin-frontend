@@ -1,5 +1,186 @@
 {
     "v2Pages": {
+        "allowlist": {
+            "tabs": {
+                "label": "WAF 檢視",
+                "blocks": "封鎖紀錄",
+                "allowlist": "IP 白名單"
+            },
+            "status": {
+                "title": "存取控制",
+                "enabledSwitch": "啟用 Web 白名單",
+                "savedLabel": "目前生效",
+                "savedEnabled": "已啟用",
+                "savedDisabled": "未啟用",
+                "pendingEnable": "儲存後啟用",
+                "pendingDisable": "儲存後關閉",
+                "rules": "規則",
+                "rulesValue": "{{count}} / {{max}}",
+                "unsaved": "有未儲存的變更",
+                "disabledWithRules": "規則已儲存但未啟用，目前不限制存取。"
+            },
+            "connection": {
+                "title": "你的連線",
+                "currentIp": "目前識別 IP",
+                "viaProxy": "經可信反向代理",
+                "direct": "直連",
+                "viaProxyHelp": "請求經過已驗證的反向代理，IP 取自代理轉送的真實來源位址。",
+                "directHelp": "請求直接連到面板，IP 取自 TCP 連線的對端位址。",
+                "covered": "目前 IP 已在白名單內",
+                "notCovered": "目前 IP 不在草稿中",
+                "notCoveredBlocking": "目前 IP 未包含，儲存會被攔截",
+                "unavailable": "無法識別目前 IP",
+                "addCurrent": "加入目前 IP",
+                "addCurrentWithIp": "加入目前 IP（{{ip}}）",
+                "defaultNote": "一鍵加入的目前 IP",
+                "limitReached": "已達 {{max}} 條上限"
+            },
+            "scope": {
+                "title": "只限制網頁存取，不影響 Agent",
+                "web": "作用於前後台網頁、REST API 與 WebSocket，反向代理網域和 8008 直連都會生效。",
+                "agent": "現有、新增或更換 IP 的 Agent 透過 gRPC 連線，不受白名單影響。",
+                "instant": "儲存後立即生效，不必修改 Nginx，也不必重新啟動面板。",
+                "exact": "單一 IPv4 以 /32、單一 IPv6 以 /128 精確比對；要放行網段請填寫 CIDR。",
+                "recovery": "如果所有出口 IP 都失效而無法進入後台，可以 SSH 登入伺服器，修改 data/config.yaml 中的 web_allowlist 復原。"
+            },
+            "lock": {
+                "empty": "啟用白名單至少需要一條規則，而且必須包含你目前的 IP。",
+                "notIncluded": "你目前的 IP（{{ip}}）不在草稿規則裡。儲存後後台會立即拒絕你存取，所以現在無法儲存。",
+                "unavailable": "無法確認你目前的 IP。為避免把自己鎖在門外，暫時無法啟用白名單。",
+                "reload": "重新讀取"
+            },
+            "toolbar": {
+                "search": "搜尋規則",
+                "searchPlaceholder": "搜尋 IP 或備註",
+                "shown": "顯示 {{shown}} / {{total}}",
+                "import": "批次匯入"
+            },
+            "add": {
+                "cidrLabel": "IP / CIDR",
+                "cidrPlaceholder": "例如 203.0.113.7 或 10.0.0.0/24",
+                "noteLabel": "備註",
+                "notePlaceholder": "備註（選填）",
+                "submit": "新增",
+                "normalized": "將儲存為 {{cidr}}",
+                "exists": "已存在（第 {{first}} 條）",
+                "locate": "定位",
+                "multiDetected": "偵測到多筆，已轉到批次匯入",
+                "full": "已達 {{max}} 條上限"
+            },
+            "table": {
+                "index": "#",
+                "rule": "IP / CIDR",
+                "type": "類型",
+                "note": "備註",
+                "notePlaceholder": "新增備註",
+                "noteAria": "備註：{{cidr}}",
+                "noteCounter": "{{count}}/{{max}}",
+                "delete": "刪除 {{cidr}}",
+                "copy": "複製 {{cidr}}",
+                "isNew": "新增",
+                "current": "目前 IP",
+                "typeIpv4": "IPv4",
+                "typeIpv6": "IPv6",
+                "typeCidr": "CIDR"
+            },
+            "empty": {
+                "title": "還沒有白名單規則",
+                "description": "白名單未啟用，所有 IP 都能存取網頁。建議先加入你常用的出口 IP，再啟用。",
+                "searchTitle": "沒有符合的規則",
+                "searchDescription": "換個關鍵字試試，或清除搜尋以查看全部規則。",
+                "clearSearch": "清除搜尋"
+            },
+            "reasons": {
+                "empty": "請輸入 IP 或 CIDR。",
+                "malformed": "格式無效。請填寫單一 IP 或 CIDR，不要帶連接埠或方括號。",
+                "unspecified": "不能使用 0.0.0.0 或 :: 這類未指定位址。",
+                "zero_prefix": "不能使用 /0。若要開放所有存取，請直接關閉白名單。",
+                "mapped_prefix": "IPv4 對應位址的前綴不能短於 /96。",
+                "note_too_long": "備註不能超過 {{max}} 個字。",
+                "note_control_char": "備註不能包含換行或控制字元。",
+                "duplicate": "與第 {{first}} 條重複（{{cidr}}）。"
+            },
+            "save": {
+                "unsaved": "有未儲存的變更",
+                "summaryAdded": "新增 {{count}}",
+                "summaryRemoved": "移除 {{count}}",
+                "summaryEdited": "修改備註 {{count}}",
+                "blocked": "目前草稿會把你鎖在門外，無法儲存",
+                "unknownBlocked": "請先重新讀取最新設定",
+                "discard": "捨棄變更",
+                "submit": "儲存並生效",
+                "saving": "正在儲存…",
+                "successEnabled": "白名單已儲存並立即生效",
+                "successDisabled": "白名單已關閉，規則已保留"
+            },
+            "errors": {
+                "rejectedTitle": "儲存失敗，草稿已保留",
+                "badRequest": "請求格式無效，未儲存。請重新整理頁面後再試。",
+                "tooMany": "最多只能儲存 {{max}} 條規則。",
+                "empty": "啟用白名單時至少需要一條規則。",
+                "currentIpUnavailable": "無法確認你目前的 IP，為避免鎖死，未啟用白名單。",
+                "currentIpNotIncluded": "規則不包含你目前的 IP（{{ip}}），為避免鎖死，未儲存。",
+                "invalidEntry": "第 {{row}} 條：{{reason}}",
+                "duplicateEntry": "第 {{row}} 條與第 {{first}} 條重複。",
+                "saveFailed": "設定檔寫入失敗，目前生效的規則沒有變更。請稍後再試，或查看伺服器日誌。",
+                "unknownTitle": "無法確認是否已儲存",
+                "unknownBody": "請求沒有得到確定的結果，白名單可能已經生效，也可能沒有。請先重新讀取最新設定，再決定是否繼續。",
+                "reload": "重新讀取最新設定",
+                "reloading": "正在讀取…",
+                "reloadedSame": "最新設定與你送出的內容一致，已儲存成功。",
+                "reloadedDiff": "已讀取最新設定，草稿仍保留，確認後可以再次儲存。",
+                "lockedHint": "如果確實已無法存取後台，可透過 SSH 修改 data/config.yaml 復原。",
+                "dismiss": "關閉提示"
+            },
+            "confirm": {
+                "summaryRules": "儲存後規則",
+                "summaryCurrentIp": "目前 IP",
+                "summaryCurrentIpOk": "已在放行範圍內",
+                "summaryChanges": "本次變更",
+                "summaryChangesValue": "新增 {{added}} · 移除 {{removed}}",
+                "enable": {
+                    "title": "啟用 Web 白名單？",
+                    "description": "儲存後，只有清單中的 {{count}} 條規則能存取面板網頁、API 和 WebSocket，其他來源會立即收到 403。Agent 連線不受影響。",
+                    "action": "啟用並儲存"
+                },
+                "tighten": {
+                    "title": "儲存規則變更？",
+                    "description": "你移除或縮小了 {{removed}} 條規則。儲存後，不在清單中的來源存取網頁會立即被拒絕（403），Agent 連線不受影響。",
+                    "action": "儲存並生效"
+                },
+                "disable": {
+                    "title": "關閉 Web 白名單？",
+                    "description": "關閉後，任何公網 IP 都能存取面板網頁、API 和 WebSocket（包括 8008 直連）。已登錄的 {{count}} 條規則會保留，隨時可以重新啟用。",
+                    "action": "關閉白名單"
+                },
+                "discard": {
+                    "title": "捨棄未儲存的變更？",
+                    "description": "草稿會還原為最近一次讀取到的已儲存設定。",
+                    "keep": "繼續編輯",
+                    "action": "捨棄變更"
+                }
+            },
+            "import": {
+                "title": "批次匯入規則",
+                "description": "每行一條，也可以用逗號、分號或空白分隔。位址後面可以寫備註，例如 203.0.113.7 # 家裡寬頻 或 203.0.113.7 家裡寬頻。",
+                "label": "貼上 IP 或 CIDR",
+                "placeholder": "159.195.93.106\n2402:1f00:8000:800::6cd # IPv6 出口\n10.0.0.0/24 內網網段",
+                "previewEmpty": "貼上後會在這裡顯示解析結果。",
+                "countAdd": "可新增 {{count}}",
+                "countSkipped": "重複略過 {{count}}",
+                "countInvalid": "格式錯誤 {{count}}",
+                "invalidTitle": "格式錯誤",
+                "line": "第 {{line}} 行",
+                "moreInvalid": "另有 {{count}} 行錯誤",
+                "skippedToggle": "查看略過的重複項（{{count}}）",
+                "skippedExisting": "已在清單中",
+                "skippedRepeat": "與第 {{first}} 行重複",
+                "overLimit": "匯入後會超過 {{max}} 條上限（共 {{total}} 條），請減少 {{over}} 條。",
+                "submit": "匯入 {{count}} 條",
+                "partial": "已匯入 {{count}} 條，以下幾行還需要修正。",
+                "done": "已匯入 {{count}} 條規則"
+            }
+        },
         "maintenance": {
             "issues": {
                 "sessionExpired": "管理員工作階段已過期，請重新登入後檢查結果。",

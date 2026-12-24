@@ -1,5 +1,186 @@
 {
     "v2Pages": {
+        "allowlist": {
+            "tabs": {
+                "label": "WAF views",
+                "blocks": "Blocked IPs",
+                "allowlist": "IP allowlist"
+            },
+            "status": {
+                "title": "Access control",
+                "enabledSwitch": "Enable web allowlist",
+                "savedLabel": "Live",
+                "savedEnabled": "On",
+                "savedDisabled": "Off",
+                "pendingEnable": "Turns on when saved",
+                "pendingDisable": "Turns off when saved",
+                "rules": "Rules",
+                "rulesValue": "{{count}} / {{max}}",
+                "unsaved": "Unsaved changes",
+                "disabledWithRules": "Rules are saved but the allowlist is off, so access is not restricted."
+            },
+            "connection": {
+                "title": "Your connection",
+                "currentIp": "Detected IP",
+                "viaProxy": "Via trusted proxy",
+                "direct": "Direct",
+                "viaProxyHelp": "The request came through an authenticated reverse proxy; the IP is the original client address it forwarded.",
+                "directHelp": "The request reached the dashboard directly; the IP is the TCP peer address.",
+                "covered": "Your IP is on the allowlist",
+                "notCovered": "Your IP is not in the draft",
+                "notCoveredBlocking": "Your IP is missing — saving is blocked",
+                "unavailable": "Could not detect your IP",
+                "addCurrent": "Add my IP",
+                "addCurrentWithIp": "Add my IP ({{ip}})",
+                "defaultNote": "My IP (added in one click)",
+                "limitReached": "Limit of {{max}} rules reached"
+            },
+            "scope": {
+                "title": "Web access only — Agents are not affected",
+                "web": "Applies to the public site, admin pages, REST API and WebSocket, both through the reverse-proxy domain and direct connections to port 8008.",
+                "agent": "Agents connect over gRPC and are never blocked, whether existing, newly added or after an IP change.",
+                "instant": "Changes take effect as soon as you save. No Nginx edits or dashboard restart needed.",
+                "exact": "A single IPv4 address matches exactly as /32 and a single IPv6 address as /128. Use CIDR notation to allow a range.",
+                "recovery": "If none of your IPs work any more and you are locked out, SSH into the server and edit web_allowlist in data/config.yaml."
+            },
+            "lock": {
+                "empty": "The allowlist needs at least one rule, and it must include your current IP.",
+                "notIncluded": "Your current IP ({{ip}}) is not covered by the draft. Saving would lock you out immediately, so it is blocked.",
+                "unavailable": "Your current IP could not be confirmed. To avoid locking you out, the allowlist cannot be turned on right now.",
+                "reload": "Reload"
+            },
+            "toolbar": {
+                "search": "Search rules",
+                "searchPlaceholder": "Search IP or note",
+                "shown": "Showing {{shown}} of {{total}}",
+                "import": "Bulk import"
+            },
+            "add": {
+                "cidrLabel": "IP / CIDR",
+                "cidrPlaceholder": "e.g. 203.0.113.7 or 10.0.0.0/24",
+                "noteLabel": "Note",
+                "notePlaceholder": "Note (optional)",
+                "submit": "Add",
+                "normalized": "Will be saved as {{cidr}}",
+                "exists": "Already listed (rule {{first}})",
+                "locate": "Show",
+                "multiDetected": "Multiple entries detected — moved to bulk import",
+                "full": "Limit of {{max}} rules reached"
+            },
+            "table": {
+                "index": "#",
+                "rule": "IP / CIDR",
+                "type": "Type",
+                "note": "Note",
+                "notePlaceholder": "Add a note",
+                "noteAria": "Note for {{cidr}}",
+                "noteCounter": "{{count}}/{{max}}",
+                "delete": "Remove {{cidr}}",
+                "copy": "Copy {{cidr}}",
+                "isNew": "New",
+                "current": "Your IP",
+                "typeIpv4": "IPv4",
+                "typeIpv6": "IPv6",
+                "typeCidr": "CIDR"
+            },
+            "empty": {
+                "title": "No allowlist rules yet",
+                "description": "The allowlist is off, so any IP can open the web pages. Add the IPs you usually connect from, then turn it on.",
+                "searchTitle": "No matching rules",
+                "searchDescription": "Try another keyword, or clear the search to see every rule.",
+                "clearSearch": "Clear search"
+            },
+            "reasons": {
+                "empty": "Enter an IP address or CIDR.",
+                "malformed": "Invalid format. Enter a single IP or CIDR without a port or brackets.",
+                "unspecified": "Unspecified addresses such as 0.0.0.0 or :: are not allowed.",
+                "zero_prefix": "/0 is not allowed. To allow everyone, turn the allowlist off instead.",
+                "mapped_prefix": "An IPv4-mapped prefix cannot be shorter than /96.",
+                "note_too_long": "Notes can be at most {{max}} characters.",
+                "note_control_char": "Notes cannot contain line breaks or control characters.",
+                "duplicate": "Duplicate of rule {{first}} ({{cidr}})."
+            },
+            "save": {
+                "unsaved": "Unsaved changes",
+                "summaryAdded": "{{count}} added",
+                "summaryRemoved": "{{count}} removed",
+                "summaryEdited": "{{count}} notes edited",
+                "blocked": "This draft would lock you out and cannot be saved",
+                "unknownBlocked": "Reload the latest settings first",
+                "discard": "Discard changes",
+                "submit": "Save and apply",
+                "saving": "Saving…",
+                "successEnabled": "Allowlist saved and in effect",
+                "successDisabled": "Allowlist turned off; rules kept"
+            },
+            "errors": {
+                "rejectedTitle": "Not saved — your draft is kept",
+                "badRequest": "The request was malformed and nothing was saved. Refresh the page and try again.",
+                "tooMany": "You can save at most {{max}} rules.",
+                "empty": "The allowlist needs at least one rule when it is on.",
+                "currentIpUnavailable": "Your current IP could not be confirmed, so the allowlist was not turned on to avoid a lockout.",
+                "currentIpNotIncluded": "The rules do not cover your current IP ({{ip}}), so nothing was saved to avoid a lockout.",
+                "invalidEntry": "Rule {{row}}: {{reason}}",
+                "duplicateEntry": "Rule {{row}} duplicates rule {{first}}.",
+                "saveFailed": "Could not write the config file. The rules in effect have not changed. Try again later or check the server log.",
+                "unknownTitle": "Could not confirm the save",
+                "unknownBody": "The request ended without a clear result, so the allowlist may or may not be in effect. Reload the latest settings before you continue.",
+                "reload": "Reload latest settings",
+                "reloading": "Reloading…",
+                "reloadedSame": "The latest settings match what you submitted. The save went through.",
+                "reloadedDiff": "Latest settings loaded. Your draft is kept — review it and save again if needed.",
+                "lockedHint": "If you really are locked out, edit data/config.yaml over SSH to recover.",
+                "dismiss": "Dismiss"
+            },
+            "confirm": {
+                "summaryRules": "Rules after saving",
+                "summaryCurrentIp": "Your IP",
+                "summaryCurrentIpOk": "Allowed",
+                "summaryChanges": "Changes",
+                "summaryChangesValue": "{{added}} added · {{removed}} removed",
+                "enable": {
+                    "title": "Turn on the web allowlist?",
+                    "description": "Once saved, only the {{count}} listed rules can reach the web pages, API and WebSocket. Everyone else gets 403 immediately. Agents are not affected.",
+                    "action": "Turn on and save"
+                },
+                "tighten": {
+                    "title": "Save rule changes?",
+                    "description": "You removed or narrowed {{removed}} rules. Once saved, web requests from sources not on the list are rejected with 403 right away. Agents are not affected.",
+                    "action": "Save and apply"
+                },
+                "disable": {
+                    "title": "Turn off the web allowlist?",
+                    "description": "Any public IP will be able to reach the web pages, API and WebSocket, including direct connections to 8008. Your {{count}} rules are kept so you can turn it back on at any time.",
+                    "action": "Turn off allowlist"
+                },
+                "discard": {
+                    "title": "Discard unsaved changes?",
+                    "description": "The draft goes back to the last saved settings that were loaded.",
+                    "keep": "Keep editing",
+                    "action": "Discard changes"
+                }
+            },
+            "import": {
+                "title": "Bulk import rules",
+                "description": "One per line, or separate with commas, semicolons or spaces. You can add a note after an address, e.g. 203.0.113.7 # home or 203.0.113.7 home.",
+                "label": "Paste IPs or CIDRs",
+                "placeholder": "159.195.93.106\n2402:1f00:8000:800::6cd # IPv6 egress\n10.0.0.0/24 office LAN",
+                "previewEmpty": "Paste something to see how it will be parsed.",
+                "countAdd": "To add: {{count}}",
+                "countSkipped": "Duplicates skipped: {{count}}",
+                "countInvalid": "Invalid: {{count}}",
+                "invalidTitle": "Invalid lines",
+                "line": "Line {{line}}",
+                "moreInvalid": "{{count}} more invalid lines",
+                "skippedToggle": "Show skipped duplicates ({{count}})",
+                "skippedExisting": "already listed",
+                "skippedRepeat": "repeats line {{first}}",
+                "overLimit": "Importing would exceed the {{max}}-rule limit ({{total}} in total). Remove {{over}}.",
+                "submit": "Import ({{count}})",
+                "partial": "Imported {{count}}. The lines below still need fixing.",
+                "done": "Imported rules: {{count}}"
+            }
+        },
         "table": { "selectedPage": "{{count}} selected on this page" },
         "settings": { "unsaved": "Unsaved changes", "sections": "Settings sections" },
         "error": {
